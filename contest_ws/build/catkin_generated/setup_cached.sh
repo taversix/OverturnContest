@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# generated from catkin/python/catkin/environment_cache.py
+
+# based on a snapshot of the environment before and after calling the setup script
+# it emulates the modifications of the setup script without recurring computations
+
+# new environment variables
+
+# modified environment variables
+export PATH='/opt/ros/noetic/bin:/home/tav/.pyenv/libexec:/home/tav/.pyenv/plugins/python-build/bin:/home/tav/.pyenv/plugins/pyenv-virtualenv/bin:/home/tav/.pyenv/plugins/pyenv-update/bin:/home/tav/.pyenv/plugins/pyenv-link/bin:/home/tav/.pyenv/plugins/pyenv-doctor/bin:/home/tav/.pyenv/plugins/pyenv-binary/bin:/home/tav/.pyenv/libexec:/home/tav/.pyenv/plugins/python-build/bin:/home/tav/.pyenv/plugins/pyenv-virtualenv/bin:/home/tav/.pyenv/plugins/pyenv-update/bin:/home/tav/.pyenv/plugins/pyenv-link/bin:/home/tav/.pyenv/plugins/pyenv-doctor/bin:/home/tav/.pyenv/plugins/pyenv-binary/bin:/home/tav/.pyenv/shims:/home/tav/.pyenv/bin:/home/tav/.pyenv/libexec:/home/tav/.pyenv/plugins/python-build/bin:/home/tav/.pyenv/plugins/pyenv-virtualenv/bin:/home/tav/.pyenv/plugins/pyenv-update/bin:/home/tav/.pyenv/plugins/pyenv-link/bin:/home/tav/.pyenv/plugins/pyenv-doctor/bin:/home/tav/.pyenv/plugins/pyenv-binary/bin:/home/tav/.pyenv/libexec:/home/tav/.pyenv/plugins/python-build/bin:/home/tav/.pyenv/plugins/pyenv-virtualenv/bin:/home/tav/.pyenv/plugins/pyenv-update/bin:/home/tav/.pyenv/plugins/pyenv-link/bin:/home/tav/.pyenv/plugins/pyenv-doctor/bin:/home/tav/.pyenv/plugins/pyenv-binary/bin:/home/tav/.local/opt/luarocks/bin:/home/tav/.local/opt/lua5.4/bin:/home/tav/.pyenv/bin:/home/tav/.pyenv/libexec:/home/tav/.pyenv/plugins/python-build/bin:/home/tav/.pyenv/plugins/pyenv-virtualenv/bin:/home/tav/.pyenv/plugins/pyenv-update/bin:/home/tav/.pyenv/plugins/pyenv-link/bin:/home/tav/.pyenv/plugins/pyenv-doctor/bin:/home/tav/.pyenv/plugins/pyenv-binary/bin:/home/tav/.sdkman/candidates/java/current/bin:/home/tav/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/tav/.luarocks/bin'

@@ -1,0 +1,18 @@
+状态机：
+IDLE
+ ↓
+MAZE
+ ↓
+SETTLE
+ ↓
+RECOGNIZE
+ ↓
+RECOGNIZE2
+ ↓
+RETURN
+ ↓
+BROADCAST
+ ↓
+PARK
+ ↓
+IDLE

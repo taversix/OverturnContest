@@ -1,0 +1,8 @@
+prefix=/home/tav/Share/WProjects/OverturnContest/contest_ws/devel
+
+Name: labubu
+Description: Description of labubu
+Version: 11.45.14
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 

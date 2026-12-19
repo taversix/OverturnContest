@@ -1,0 +1,48 @@
+<launch>
+  <!-- 参数：地图文件-->
+  <arg name="map" />
+  
+  <!-- 开启 AMCL -->
+  <include file="$(find gazebo_nav)/launch/config/amcl/amcl_omni.launch" /> 
+
+  <!-- 选择地图文件 并开启地图服务器 -->
+  <node pkg="map_server" type="map_server" name="map_server" args="$(arg map)" />
+
+  <!-- 启动 move_base 节点 和 一坨配置-->
+  <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+    <!-- 设置 全局规划器 -->
+    <param name="base_global_planner" value="global_planner/GlobalPlanner" />
+    <!-- 设置 局部规划器 -->
+    <param name="base_local_planner" value="tav_lib/TavLocalPlanner" />
+
+    <!-- 读取 代价地图通用参数 到 global_costmap 命名空间下-->
+    <rosparam file="$(find gazebo_nav)/launch/config/move_base/costmap_common_params.yaml" command="load" ns="global_costmap" />
+    <!-- 读取 代价地图通用参数 到 local_costmap 命名空间下-->
+    <rosparam file="$(find gazebo_nav)/launch/config/move_base/costmap_common_params.yaml" command="load" ns="local_costmap" />
+    <!-- 读取 全局代价地图参数-->
+    <rosparam file="$(find gazebo_nav)/launch/config/move_base/global_costmap_params.yaml" command="load" />
+    <!-- 读取 局部代价地图参数 -->
+    <rosparam file="$(find gazebo_nav)/launch/config/move_base/local_costmap_params.yaml" command="load" />
+
+    <!-- 读取 全局规划器参数-->
+    <rosparam file="$(find gazebo_nav)/launch/config/move_base/global_planner_params.yaml" command="load" />
+    <!-- 读取 局部规划器参数 -->
+    <!--<rosparam file="$(find gazebo_nav)/launch/config/move_base/_local_planner_params.yaml" command="load" />-->
+    <!--<rosparam file="$(find wpb_home_tutorials)/nav_lidar/local_planner_params.yaml" command="load" />-->
+  
+    <rosparam param="conservative_reset/layer_names">
+      [obstacle_layer]
+    </rosparam>
+
+    <rosparam param="aggressive_reset/layer_names">
+      [obstacle_layer]
+    </rosparam>
+
+  </node>
+
+
+
+  <!-- RViz -->
+  <node name="rviz" pkg="rviz" type="rviz" required="true" args="-d $(find gazebo_pkg)/rviz/initial.rviz" />
+
+</launch>

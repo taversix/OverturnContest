@@ -1,0 +1,2 @@
+gazebo_map:gazebo_nav:gazebo_pkg:labubu
+-DCATKIN_DEVEL_PREFIX=/home/tav/Share/WProjects/OverturnContest/contest_ws/devel -DCMAKE_INSTALL_PREFIX=/home/tav/Share/WProjects/OverturnContest/contest_ws/install -G Unix Makefiles
