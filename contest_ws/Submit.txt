@@ -1,0 +1,15 @@
+Simple.code means who the submitter is;
+Simple.data contains the detailed message.
+=============================================
+Code    Character
+----    --------------
+0       God/Scheduler
+1       Navigator
+2       Recognizer
+3       Broadcaster
+=============================================
+[Scheduler]  <--->  [Recognizer]
+-----------         ------------
+
+
+[Scheduler]  <--->  [Broadcaster]
