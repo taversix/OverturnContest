@@ -10,7 +10,7 @@ global_costmap:
   publish_frequency: 0.5
   static_map: true
   rolling_window: false
-  transform_tolerance: 2
+  transform_tolerance: 0.5
   track_unknown_space: true
   plugins:
     - {name: static_layer,    type: "costmap_2d::StaticLayer"}

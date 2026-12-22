@@ -13,7 +13,8 @@ local_costmap:
   width: 3.0
   height: 3.0
   resolution: 0.02
-  transform_tolerance: 2
+  transform_tolerance: 0.5
+  inflation_radius: 0.10
   plugins:
 #    - {name: static_layer,    type: "costmap_2d::StaticLayer"}
     - {name: obstacle_layer,  type: "costmap_2d::ObstacleLayer"}

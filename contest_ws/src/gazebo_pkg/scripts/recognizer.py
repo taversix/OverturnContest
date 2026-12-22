@@ -1,22 +1,125 @@
+#!/usr/bin/env python3
 # Slightly modified from Hou Qingyang
 # Main logic reserved
 
+import os
 import rospy
 import cv2
-from sensor_msgs.msg import Image
-from cv_bridge import CvBridge
+import cv_bridge
 from ultralytics import YOLO
-from std_msgs.msg import String
-from tav_lib.srv import Simple
-
-from pathlib import Path
 from datetime import datetime
+from sensor_msgs.msg import Image
+from std_msgs.msg import String
+from tav_lib.srv import Simple, SimpleRequest
+
+PICTURES_PATH = "/home/tav/Share/OverturnContest/contest_ws/gazebo_pkg/captures/"
+PT_PATH = "/home/tav/Share/WProjects/OverturnContest/contest_ws/src/gazebo_pkg/train_outputs/best.pt"
+
+RECOGNIZER = 2
+
+# 获取图像函数
+def get_img(bridge):
+    try:
+        # 取一帧 Image
+        img_msg = rospy.wait_for_message("/cam", Image, timeout=1.0)
+        rospy.logwarn("已收到一帧 /cam 图像消息")
+        img = bridge.imgmsg_to_cv2(img_msg, "bgr8")
+
+        # 保存到本地；保存失败不阻止识别
+        file_name = datetime.now().strftime("%Y-%m-%d_%H:%M:%S_%f") + ".jpg"
+        path = os.path.join(PICTURES_PATH, file_name)
+        try:
+            if cv2.imwrite(path, img):
+                rospy.logwarn("图像保存成功：%s", path)
+            else:
+                rospy.logwarn("图像保存失败！")
+        except cv2.error as e:
+            rospy.logwarn("图像保存失败：%s", str(e))
+        return True, img
+    except rospy.ROSInterruptException:
+        raise
+    except Exception as e:
+        rospy.logwarn("出错：%s", str(e))
+        return False, str(e)
+
+# 识别图像函数
+def recognize(model, img):
+    results = model.predict(img, conf=0.25, verbose=False)
+    result = results[0]
+    boxes = result.boxes
+    names = result.names
+
+    if len(boxes) == 0:
+        return False, "未识别到物品！"
+    if len(boxes) > 2:
+        return False, "识别到大于 2 个物品！"
+
+    # 保留同类物品；不要去重
+    predictions = []
+    for cls_id, conf in zip(boxes.cls, boxes.conf):
+        object_name = names[int(cls_id.item())]
+        object_confidence = conf.item()
+        predictions.append((object_name, object_confidence))
+        rospy.logwarn("识别到物品：%s，置信度 %.2f%%",
+                      object_name, object_confidence * 100)
+    return True, predictions
+
+# 提交一轮完整结果
+def submit_result(data):
+    submit = SimpleRequest()
+    submit.code = RECOGNIZER
+    submit.data = data
+    response = sched_client(submit)
+    if response.success:
+        rospy.logwarn("识别结果已提交：%s", data)
+    else:
+        rospy.logwarn("Scheduler 拒绝结果：%s", response.message)
+
+# 任务接收回调函数
+def on_task(msg):
+    if msg.data != "recognizer|start":
+        return
+
+    rospy.logwarn("收到新的识别任务")
+    try:
+        ok, attach = get_img(bridge)
+        if ok:
+            ok, attach = recognize(model, attach)
+        if ok:
+            # 一张图像只提交一次，物品数量由 Scheduler 根据状态判断
+            data = "success|" + "|".join(str(name) for name, _ in attach)
+        else:
+            data = "failure|" + str(attach).replace("|", "/")
+    except rospy.ROSInterruptException:
+        raise
+    except Exception as e:
+        data = "failure|" + str(e).replace("|", "/")
+
+    try:
+        submit_result(data)
+    except rospy.ServiceException as e:
+        rospy.logerr("提交识别结果失败：%s", str(e))
 
 # 初始化节点
 rospy.init_node("recognizer")
-# 状态服务器
-sched_cient = rospy.ServiceProxy("/scheduler/submit", Simple)
-# 消息发布
 
+# 允许 launch 或命令行覆盖路径
+PICTURES_PATH = rospy.get_param("~pictures_path", PICTURES_PATH)
+PT_PATH = rospy.get_param("~pt_path", PT_PATH)
+os.makedirs(PICTURES_PATH, exist_ok=True)
 
+# 先完成模型加载，再接受任务
+bridge = cv_bridge.CvBridge()
+model = YOLO(PT_PATH)
+rospy.logwarn("YOLO 模型已加载：%s", PT_PATH)
 
+# 状态提交客户端
+sched_client = rospy.ServiceProxy("/scheduler/submit", Simple)
+rospy.logwarn("正在等待调度器服务端...")
+rospy.wait_for_service("/scheduler/submit")
+rospy.logwarn("已连接：/scheduler/submit")
+
+# 任务接收订阅者
+task_sub = rospy.Subscriber("/scheduler/task", String, on_task, queue_size=1)
+rospy.logwarn("已就绪，等待识别任务")
+rospy.spin()

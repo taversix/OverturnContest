@@ -114,17 +114,18 @@ catkin_package(
 ## Build ##
 ###########
 
-add_executable(temp src/temp.cpp)
+add_executable(scheduler
+src/scheduler.cpp)
 
-target_compile_features(temp PRIVATE cxx_std_17)
+target_compile_features(scheduler PRIVATE cxx_std_17)
 
-set_target_properties(temp PROPERTIES
+set_target_properties(scheduler PROPERTIES
   CXX_EXTENSIONS OFF
 )
 
-add_dependencies(temp ${catkin_EXPORTED_TARGETS})
+add_dependencies(scheduler ${catkin_EXPORTED_TARGETS})
 
-target_link_libraries(temp
+target_link_libraries(scheduler
   ${catkin_LIBRARIES}
 )
 
@@ -180,11 +181,16 @@ include_directories(
 
 catkin_install_python(PROGRAMS
   scripts/random_model_for_room.py
+  scripts/navigator.py
+  scripts/recognizer.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 
 # Preserve the env shebang so the recognition node uses the active virtualenv.
-install(PROGRAMS scripts/temp_recognition.py
+install(PROGRAMS scripts/recognizer.py
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
+install(PROGRAMS scripts/navigator.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 install(FILES train_outputs/best.pt

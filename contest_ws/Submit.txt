@@ -8,8 +8,14 @@ Code    Character
 2       Recognizer
 3       Broadcaster
 =============================================
-[Scheduler]  <--->  [Recognizer]
------------         ------------
+[God]		  ---->  [Scheduler]
 
+=============================================
+[Recognizer]  ---->  [Scheduler]
 
-[Scheduler]  <--->  [Broadcaster]
+0; ojb_name|obj_conf	发送识别到的物品的数据
+0; "failure"|reason		识别出错和原因
+
+=============================================
+[Navigator]	  ---->  [Scheduler]
+
