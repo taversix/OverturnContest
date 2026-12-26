@@ -30,8 +30,12 @@ ROUTES = {
         ("C6", CORRIDOR, -90, 0, POSITION_ONLY),
         ("C7", CORRIDOR, 180, 0, POSITION_ONLY),
         ("C8", CORRIDOR,  90, 0, POSITION_ONLY),
-        ("E1", CORRIDOR, 180, 0, POSITION_ONLY),
-        ("E2", SIMPLE,    0, 0, POSITION_ONLY),
+
+        # E1 到位后再向西转头，随后保持朝西平移出迷宫。
+        ("E1", CORRIDOR, 180,   0, FULL_POSE),
+        ("T",  CORRIDOR, -90, -90, POSITION_ONLY),
+        ("R",  CORRIDOR, 180, -90, POSITION_ONLY),
+        ("E2", CORRIDOR, -90, -90, POSITION_ONLY),
     ],
 
     # 三次独立识别：每项任务到达一个识别点后交还 Scheduler。
@@ -46,27 +50,31 @@ ROUTES = {
     ],
 
     "return": [
-        ("E2", SIMPLE, 0, 0, POSITION_ONLY),
-        ("R",  SIMPLE, 0, 0, FULL_POSE),
+        # 在开阔区完成朝西的姿态调整，再锁头横穿出口。
+        ("E2", SIMPLE,    0,   0, FULL_POSE),
+        ("R",  CORRIDOR, 90, -90, FULL_POSE),
     ],
 
     "p1": [
-        ("E1", SIMPLE,     0, 0, POSITION_ONLY),
-        ("C8", CORRIDOR,   0, 0, POSITION_ONLY),
-        ("C7", CORRIDOR, -90, 0, POSITION_ONLY),
-        ("A",  CORRIDOR,   0, 0, POSITION_ONLY),
-        ("P1", CORRIDOR,  90, 0, POSITION_ONLY),
+        ("T",   CORRIDOR,   0, -90, POSITION_ONLY),
+        # E1R 与 E1 同位置，但终点朝向恢复到 0°。
+        ("E1R", CORRIDOR,  90, -90, FULL_POSE),
+        ("C8",  CORRIDOR,   0,   0, POSITION_ONLY),
+        ("C7",  CORRIDOR, -90,   0, POSITION_ONLY),
+        ("A",   CORRIDOR,   0,   0, POSITION_ONLY),
+        ("P1",  CORRIDOR,  90,   0, POSITION_ONLY),
     ],
 
     "p2": [
-        ("E1", SIMPLE,     0, 0, POSITION_ONLY),
-        ("C8", CORRIDOR,   0, 0, POSITION_ONLY),
-        ("C7", CORRIDOR, -90, 0, POSITION_ONLY),
-        ("C6", CORRIDOR,   0, 0, POSITION_ONLY),
-        ("C5", CORRIDOR,  90, 0, POSITION_ONLY),
-        ("C4", CORRIDOR, 180, 0, POSITION_ONLY),
-        ("C3", CORRIDOR, -90, 0, POSITION_ONLY),
-        ("P2", CORRIDOR, 180, 0, POSITION_ONLY),
+        ("T",   CORRIDOR,   0, -90, POSITION_ONLY),
+        ("E1R", CORRIDOR,  90, -90, FULL_POSE),
+        ("C8",  CORRIDOR,   0,   0, POSITION_ONLY),
+        ("C7",  CORRIDOR, -90,   0, POSITION_ONLY),
+        ("C6",  CORRIDOR,   0,   0, POSITION_ONLY),
+        ("C5",  CORRIDOR,  90,   0, POSITION_ONLY),
+        ("C4",  CORRIDOR, 180,   0, POSITION_ONLY),
+        ("C3",  CORRIDOR, -90,   0, POSITION_ONLY),
+        ("P2",  CORRIDOR, 180,   0, POSITION_ONLY),
     ],
 }
 
