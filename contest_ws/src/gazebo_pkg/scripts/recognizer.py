@@ -14,6 +14,7 @@ from tav_lib.srv import Simple, SimpleRequest
 
 PICTURES_PATH = "/home/tav/Share/OverturnContest/contest_ws/gazebo_pkg/captures/"
 PT_PATH = "/home/tav/Share/WProjects/OverturnContest/contest_ws/src/gazebo_pkg/train_outputs/best.pt"
+WARM_PATH = "/home/tav/Share/WProjects/OverturnContest/contest_ws/src/gazebo_pkg/images/warm.png"
 
 RECOGNIZER = 2
 
@@ -24,8 +25,7 @@ def get_img(bridge):
         img_msg = rospy.wait_for_message("/cam", Image, timeout=1.0)
         rospy.logwarn("已收到一帧 /cam 图像消息")
         img = bridge.imgmsg_to_cv2(img_msg, "bgr8")
-
-        # 保存到本地；保存失败不阻止识别
+        # 保存到本地
         file_name = datetime.now().strftime("%Y-%m-%d_%H:%M:%S_%f") + ".jpg"
         path = os.path.join(PICTURES_PATH, file_name)
         try:
@@ -60,8 +60,7 @@ def recognize(model, img):
         object_name = names[int(cls_id.item())]
         object_confidence = conf.item()
         predictions.append((object_name, object_confidence))
-        rospy.logwarn("识别到物品：%s，置信度 %.2f%%",
-                      object_name, object_confidence * 100)
+        rospy.logwarn("识别到物品：%s，置信度 %.2f%%", object_name, object_confidence * 100)
     return True, predictions
 
 # 提交一轮完整结果
@@ -86,7 +85,6 @@ def on_task(msg):
         if ok:
             ok, attach = recognize(model, attach)
         if ok:
-            # 一张图像只提交一次，物品数量由 Scheduler 根据状态判断
             data = "success|" + "|".join(str(name) for name, _ in attach)
         else:
             data = "failure|" + str(attach).replace("|", "/")
@@ -103,15 +101,12 @@ def on_task(msg):
 # 初始化节点
 rospy.init_node("recognizer")
 
-# 允许 launch 或命令行覆盖路径
-PICTURES_PATH = rospy.get_param("~pictures_path", PICTURES_PATH)
-PT_PATH = rospy.get_param("~pt_path", PT_PATH)
-os.makedirs(PICTURES_PATH, exist_ok=True)
-
 # 先完成模型加载，再接受任务
 bridge = cv_bridge.CvBridge()
 model = YOLO(PT_PATH)
 rospy.logwarn("YOLO 模型已加载：%s", PT_PATH)
+model.predict(cv2.imread(WARM_PATH), conf=0.25, verbose=False)
+rospy.logwarn("已预热")
 
 # 状态提交客户端
 sched_client = rospy.ServiceProxy("/scheduler/submit", Simple)

@@ -36,16 +36,16 @@ if __name__ == "__main__":
 
     bridge = CvBridge()
     topic = "cam"
-    model = YOLO(r"/home/hou/gazebo_test_ws/best.pt")
+    model = YOLO(r"/home/tav/Share/WProjects/OverturnContest/contest_ws/src/gazebo_pkg/train_outputs/best.pt")
 
-    directory = Path("/home/hou/gazebo_test_ws/image")
+    directory = Path("/home/tav/Share/WProjects/OverturnContest/contest_ws/src/gazebo_pkg/images")
     directory.mkdir(parents=True, exist_ok=True)
 
     ok, info, img = save_next_image(directory, bridge, topic)
     print(ok, info)
     end="识别错误"
     if ok:
-        res = model(img)
+        res = model.predict(img, conf=0.1)
         print("YOLO检测完成")
         for r in res:
             if(r.boxes.shape[0]<2):

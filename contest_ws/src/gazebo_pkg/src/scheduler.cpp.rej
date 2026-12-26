@@ -1,0 +1,118 @@
+--- src/scheduler.cpp
++++ src/scheduler.cpp
+@@ -17,6 +17,8 @@
+     STATE_RECOGNIZE1,
+     STATE_SETTLE2,
+     STATE_RECOGNIZE2,
++    STATE_SETTLE3,
++    STATE_RECOGNIZE3,
+     STATE_RETURN,
+     STATE_BROADCAST,
+     STATE_PARK
+@@ -103,6 +105,15 @@
+             recognize_attempts = 1;
+             publishTask("recognizer|start");
+             break;
++        // 去第三个识别点
++        case STATE_SETTLE3:
++            publishTask("navigator|settle3");
++            break;
++        // 第三次识别
++        case STATE_RECOGNIZE3:
++            recognize_attempts = 1;
++            publishTask("recognizer|start");
++            break;
+         // 返回，去播报区
+         case STATE_RETURN:
+             publishTask("navigator|return");
+@@ -123,7 +134,7 @@
+ //# 处理识别失败
+ void retryRecognition(const std::string &reason) {
+     ROS_WARN("Scheduler: 本轮识别失败：%s", reason.c_str());
+-    // 最多 3 次重试机会
++    // 初次识别失败后最多重试 2 次
+     if(recognize_attempts < MAX_RECOGNIZE_ATTEMPTS) {
+         ++recognize_attempts;
+         publishTask("recognizer|start");
+@@ -136,36 +147,36 @@
+ 
+ //# 处理一轮完整的识别结果
+ void onRecognized(const std::vector<std::string> &data) {
+-    // success|物品1|物品2 或 success|物品3
++    // success|物品
+     // failure|失败原因
+     // 识别失败，输出错误原因，并重试
+     if(data[0] == "failure") {
+         retryRecognition(data.size() > 1 ? data[1] : "识别失败");
+         return;
+     }
+-    // 预期得到的物品数量
+-    size_t expected = (State::STATE_RECOGNIZE1)? 2 : 1;
+-    // 检验物品数量
+-    if(data[0] != "success" || data.size() != expected + 1) {
+-        retryRecognition("识别物品数量不符合当前观测点的预期");
++    // 每个观测点只允许识别一个物品
++    if(data[0] != "success" || data.size() != 2) {
++        retryRecognition("本轮应识别一个物品");
+         return;
+     }
+     // 检查识别结果是否合法
+-    for(size_t i = 1; i < data.size(); i++) {
+-        if(object_table.count(data[i]) == 0) {
+-            retryRecognition("未知的 YOLO 标签：" + data[i]);
+-            return;
+-        }
++    if(object_table.count(data[1]) == 0) {
++        retryRecognition("未知的 YOLO 标签：" + data[1]);
++        return;
+     }
+     // 保存识别结果
+-    for(size_t i = 1; i < data.size(); i++) {
+-        auto object = object_table.at(data[i]);
+-        objects.push_back(object.name);
+-        total_value += object.value;
+-    }
++    const auto &object = object_table.at(data[1]);
++    objects.push_back(object.name);
++    total_value += object.value;
+     ROS_WARN("Scheduler: 目前共识别 %zu 个物品，总价值 %d 元", objects.size(), total_value);
+     // 转移状态
+-    stateMachine((global_state == STATE_RECOGNIZE1) ? STATE_SETTLE2 : STATE_RETURN);
++    if(global_state == STATE_RECOGNIZE1) {
++        stateMachine(STATE_SETTLE2);
++    } else if(global_state == STATE_RECOGNIZE2) {
++        stateMachine(STATE_SETTLE3);
++    } else {
++        stateMachine(STATE_RETURN);
++    }
+ }
+ 
+ //# 服务回调函数
+@@ -199,7 +210,7 @@
+         // Navigator 发送请求
+         case NAVIGATOR:
+             // 只有导航状态接受导航器的结果
+-            if((global_state != STATE_CORRIDOR) && (global_state != STATE_SETTLE1) && (global_state != STATE_SETTLE2) && (global_state != STATE_RETURN) && (global_state != STATE_PARK)) {
++            if((global_state != STATE_CORRIDOR) && (global_state != STATE_SETTLE1) && (global_state != STATE_SETTLE2) && (global_state != STATE_SETTLE3) && (global_state != STATE_RETURN) && (global_state != STATE_PARK)) {
+                 break;
+             }
+             // 导航失败
+@@ -225,6 +236,9 @@
+                 case STATE_SETTLE2:
+                     stateMachine(STATE_RECOGNIZE2);
+                     break;
++                case STATE_SETTLE3:
++                    stateMachine(STATE_RECOGNIZE3);
++                    break;
+                 case STATE_RETURN:
+                     stateMachine(STATE_BROADCAST);
+                     break;
+@@ -239,7 +253,7 @@
+             break;
+         // Recognizer 发送请求
+         case RECOGNIZER:
+-            if(global_state == STATE_RECOGNIZE1 || global_state == STATE_RECOGNIZE2) {
++            if(global_state == STATE_RECOGNIZE1 || global_state == STATE_RECOGNIZE2 || global_state == STATE_RECOGNIZE3) {
+                 onRecognized(data);
+                 res.success = true;
+             }

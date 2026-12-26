@@ -23,13 +23,9 @@
     <rosparam file="$(find gazebo_nav)/launch/config/move_base/global_costmap_params.yaml" command="load" />
     <!-- 读取 局部代价地图参数 -->
     <rosparam file="$(find gazebo_nav)/launch/config/move_base/local_costmap_params.yaml" command="load" />
-
     <!-- 读取 全局规划器参数-->
     <rosparam file="$(find gazebo_nav)/launch/config/move_base/global_planner_params.yaml" command="load" />
-    <!-- 读取 局部规划器参数 -->
-    <!--<rosparam file="$(find gazebo_nav)/launch/config/move_base/_local_planner_params.yaml" command="load" />-->
-    <!--<rosparam file="$(find wpb_home_tutorials)/nav_lidar/local_planner_params.yaml" command="load" />-->
-  
+
     <rosparam param="conservative_reset/layer_names">
       [obstacle_layer]
     </rosparam>
@@ -39,10 +35,15 @@
     </rosparam>
 
   </node>
+      
+  <!-- 打开 Waterplus 航点发布节点 -->
+  <node pkg="waterplus_map_tools" type="wp_navi_server" name="wp_navi_server" />
 
-
+  <!-- 打开 Waterplus 航点管理节点 -->
+  <node pkg="waterplus_map_tools" type="wp_manager" name="wp_manager" />
 
   <!-- RViz -->
   <node name="rviz" pkg="rviz" type="rviz" required="true" args="-d $(find gazebo_pkg)/rviz/initial.rviz" />
+
 
 </launch>
