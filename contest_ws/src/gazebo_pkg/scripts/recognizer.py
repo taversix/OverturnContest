@@ -2,20 +2,24 @@
 # Slightly modified from Hou Qingyang
 # Main logic reserved
 
+# should be run under venv:overturn-recognition (on tav's device)
+
 import os
 import rospy
 import cv2
 import cv_bridge
+import numpy as np
 from ultralytics import YOLO
 from datetime import datetime
 from sensor_msgs.msg import Image
 from std_msgs.msg import String
 from tav_lib.srv import Simple, SimpleRequest
 
+# 照片保存路径
 PICTURES_PATH = "/home/tav/Share/OverturnContest/contest_ws/gazebo_pkg/captures/"
+# 模型路径
 PT_PATH = "/home/tav/Share/WProjects/OverturnContest/contest_ws/src/gazebo_pkg/train_outputs/best.pt"
-WARM_PATH = "/home/tav/Share/WProjects/OverturnContest/contest_ws/src/gazebo_pkg/images/warm.png"
-
+# Simple.code
 RECOGNIZER = 2
 
 # 获取图像函数
@@ -51,8 +55,8 @@ def recognize(model, img):
 
     if len(boxes) == 0:
         return False, "未识别到物品！"
-    if len(boxes) > 2:
-        return False, "识别到大于 2 个物品！"
+    if len(boxes) > 1:
+        return False, "识别到大于 1 个物品！"
 
     # 保留同类物品；不要去重
     predictions = []
@@ -101,11 +105,14 @@ def on_task(msg):
 # 初始化节点
 rospy.init_node("recognizer")
 
+# 调整输出格式
+os.environ["ROSCONSOLE_FORMAT"] = "Recognizer  ${walltime:%H:%M:%S.%f}\n  ${message}"
+
 # 先完成模型加载，再接受任务
 bridge = cv_bridge.CvBridge()
 model = YOLO(PT_PATH)
 rospy.logwarn("YOLO 模型已加载：%s", PT_PATH)
-model.predict(cv2.imread(WARM_PATH), conf=0.25, verbose=False)
+model.predict(np.zeros((1080, 1920, 3), dtype=np.uint8), conf=0.25, verbose=False)
 rospy.logwarn("已预热")
 
 # 状态提交客户端

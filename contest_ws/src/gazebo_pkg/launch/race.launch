@@ -25,6 +25,6 @@
     <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
     
     <!-- 捕获摄像头 -->
-    <node pkg="rqt_image_view" type="rqt_image_view" name="rqt_image_view" />
+    <!--<node pkg="rqt_image_view" type="rqt_image_view" name="rqt_image_view" />-->
 
 </launch>

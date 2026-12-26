@@ -67,7 +67,7 @@ void publishTask(const std::string &task) {
     std_msgs::String msg;
     msg.data = task;
     task_pub.publish(msg);
-    ROS_WARN("Scheduler: 已发布任务 %s", task.c_str());
+    ROS_WARN("已发布任务 %s", task.c_str());
 }
 
 //# 状态机业务（进入新状态时执行一次）
@@ -80,7 +80,7 @@ void stateMachine(State new_state) {
             break;
         // 空闲
         case STATE_IDLE:
-            ROS_WARN("Scheduler: 等待开始指令");
+            ROS_WARN("等待开始指令");
             break;
         // 走出迷宫
         case STATE_CORRIDOR:
@@ -125,7 +125,7 @@ void stateMachine(State new_state) {
         // 停车
         case STATE_PARK:
             // 总价为奇数 -> 停车点 1；偶数 -> 停车点 2
-            ROS_WARN("Scheduler: 总价 %d 元，前往停车点 %d", total_value, total_value % 2 == 1 ? 1 : 2);
+            ROS_WARN("总价 %d 元，前往停车点 %d", total_value, total_value % 2 == 1 ? 1 : 2);
             publishTask(total_value % 2 == 1 ? "navigator|p1" : "navigator|p2");
             break;
     }
@@ -133,13 +133,13 @@ void stateMachine(State new_state) {
 
 //# 处理识别失败
 void retryRecognition(const std::string &reason) {
-    ROS_WARN("Scheduler: 本轮识别失败：%s", reason.c_str());
+    ROS_WARN("本轮识别失败：%s", reason.c_str());
     // 初次识别失败后最多重试 2 次
     if(recognize_attempts < MAX_RECOGNIZE_ATTEMPTS) {
         ++recognize_attempts;
         publishTask("recognizer|start");
     } else {
-        ROS_ERROR("Scheduler: 识别次数已用尽，任务终止");
+        ROS_ERROR("识别次数已用尽，任务终止");
         // 转空闲状态
         stateMachine(STATE_IDLE);
     }
@@ -168,7 +168,7 @@ void onRecognized(const std::vector<std::string> &data) {
     const auto &object = object_table.at(data[1]);
     objects.push_back(object.name);
     total_value += object.value;
-    ROS_WARN("Scheduler: 目前共识别 %zu 个物品，总价值 %d 元", objects.size(), total_value);
+    ROS_WARN("目前共识别 %zu 个物品，总价值 %d 元", objects.size(), total_value);
     // 转移状态
     if(global_state == STATE_RECOGNIZE1) {
         stateMachine(STATE_SETTLE2);
@@ -215,7 +215,7 @@ bool onSubmit(tav_lib::SimpleRequest &req, tav_lib::SimpleResponse &res) {
             }
             // 导航失败
             if(data[0] == "failure") {
-                ROS_ERROR("Scheduler: 导航失败：%s", req.data.c_str());
+                ROS_ERROR("导航失败：%s", req.data.c_str());
                 // 截断，转出到 IDLE
                 stateMachine(STATE_IDLE);
                 res.success = true;
@@ -243,7 +243,7 @@ bool onSubmit(tav_lib::SimpleRequest &req, tav_lib::SimpleResponse &res) {
                     stateMachine(STATE_BROADCAST);
                     break;
                 case STATE_PARK:
-                    ROS_WARN("Scheduler: 比赛任务全部完成！");
+                    ROS_WARN("比赛任务全部完成！");
                     stateMachine(STATE_IDLE);
                     break;
                 default:
@@ -267,7 +267,7 @@ bool onSubmit(tav_lib::SimpleRequest &req, tav_lib::SimpleResponse &res) {
                 stateMachine(STATE_PARK);
                 res.success = true;
             } else if(data[0] == "failure") {
-                ROS_ERROR("Scheduler: 播报失败：%s", req.data.c_str());
+                ROS_ERROR("播报失败：%s", req.data.c_str());
                 stateMachine(STATE_IDLE);
                 res.success = true;
             }
@@ -280,7 +280,7 @@ bool onSubmit(tav_lib::SimpleRequest &req, tav_lib::SimpleResponse &res) {
     if(res.success) {
         res.message = "已处理";
     } else {
-        ROS_WARN("Scheduler: 拒绝消息 code=%d data=%s", req.code, req.data.c_str());
+        ROS_WARN("拒绝消息 code=%d data=%s", req.code, req.data.c_str());
     }
     
     return true;
@@ -292,7 +292,7 @@ int main(int argc, char **argv) {
     ros::init(argc, argv, "scheduler");
     // 换输出格式
     ros::console::g_formatter.tokens_.clear();
-    ros::console::g_formatter.init("${message}");
+    ros::console::g_formatter.init("Scheduler  ${walltime:%H:%M:%S.%f}\n  ${message}");
     // 买办政府
     ros::NodeHandle pnh("~");
     // 任务发布者
@@ -301,7 +301,7 @@ int main(int argc, char **argv) {
     sched_server = pnh.advertiseService("submit", onSubmit);
     // 初始化状态机
     stateMachine(STATE_IDLE);
-    ROS_WARN("Scheduler: 已初始化，等待各节点就绪后发送 start");
+    ROS_WARN("已初始化，等待各节点就绪后发送 start");
     // 监听
     ros::spin();
 
