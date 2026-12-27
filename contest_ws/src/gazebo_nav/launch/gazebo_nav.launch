@@ -14,6 +14,8 @@
     <param name="base_global_planner" value="global_planner/GlobalPlanner" />
     <!-- 设置 局部规划器 -->
     <param name="base_local_planner" value="tav_lib/TavLocalPlanner" />
+    <!-- 禁用旋转恢复 -->
+    <param name="clearing_rotation_allowed" value="false"/>
 
     <!-- 读取 代价地图通用参数 到 global_costmap 命名空间下-->
     <rosparam file="$(find gazebo_nav)/launch/config/move_base/costmap_common_params.yaml" command="load" ns="global_costmap" />
