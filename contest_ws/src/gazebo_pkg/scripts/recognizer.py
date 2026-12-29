@@ -5,6 +5,7 @@
 # should be run under venv:overturn-recognition (on tav's device)
 
 import os
+import time
 import rospy
 import cv2
 import cv_bridge
@@ -16,7 +17,7 @@ from std_msgs.msg import String
 from tav_lib.srv import Simple, SimpleRequest
 
 # 照片保存路径
-PICTURES_PATH = "/home/tav/Share/OverturnContest/contest_ws/gazebo_pkg/captures/"
+PICTURES_PATH = "/home/tav/Share/WProjects/OverturnContest/contest_ws/src/gazebo_pkg/captures/"
 # 模型路径
 PT_PATH = "/home/tav/Share/WProjects/OverturnContest/contest_ws/src/gazebo_pkg/train_outputs/best.pt"
 # Simple.code
@@ -25,8 +26,18 @@ RECOGNIZER = 2
 # 获取图像函数
 def get_img(bridge):
     try:
-        # 取一帧 Image
-        img_msg = rospy.wait_for_message("/cam", Image, timeout=1.0)
+        # 只接受收到任务 150ms 后采集的图像
+        min_stamp = rospy.Time.now() + rospy.Duration(0.15)
+        deadline = time.monotonic() + 2.0
+
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError("等待新图像超时")
+
+            img_msg = rospy.wait_for_message("/cam", Image, timeout=remaining)
+            if img_msg.header.stamp >= min_stamp:
+                break
         rospy.logwarn("已收到一帧 /cam 图像消息")
         img = bridge.imgmsg_to_cv2(img_msg, "bgr8")
         # 保存到本地

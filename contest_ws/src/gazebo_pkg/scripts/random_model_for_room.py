@@ -83,4 +83,3 @@ for room in rooms:
         # 生成模型
         spawn_model(selected_model["name"], selected_model["model_xml"], pose)
         rospy.loginfo(f"Spawned {selected_model['name']} in room {room['name']} at {pose.position}")
-        
